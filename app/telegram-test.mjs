@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {createTelegram} from './telegram.mjs';
+const db=new DatabaseSync(':memory:');let updates=[],sent=[];
+const now=new Date('2026-12-02T15:00:00Z');
+const bot=createTelegram(db,{clock:()=>now,fetchImpl:async(url,options)=>{
+ const method=url.split('/').at(-1),body=JSON.parse(options.body);
+ const result=method==='getMe'?{is_bot:true,username:'fixture_bot'}:method==='getUpdates'?updates:(sent.push(body),{message_id:42});
+ return {ok:true,json:async()=>({ok:true,result})};
+}});
+await assert.rejects(()=>bot.send({title:'test',message:'test'}));
+await bot.setup('123456789:ABCDEFGHIJKLMNOPQRSTUVWX');
+assert.equal(JSON.stringify(bot.status()).includes('ABCDEFGHIJKLMNOPQRSTUVWX'),false);
+await assert.rejects(()=>bot.pair());
+const command=bot.status().pairCommand;
+updates=[{message:{chat:{id:8,type:'group'},text:command,date:now.getTime()/1000}}];
+await assert.rejects(()=>bot.pair());
+updates=[{message:{chat:{id:9,type:'private',first_name:'Fixture'},text:'/start wrong',date:now.getTime()/1000}}];
+await assert.rejects(()=>bot.pair());
+updates=[{message:{chat:{id:10,type:'private',first_name:'Fixture'},text:command,date:now.getTime()/1000}}];
+await bot.pair();assert.equal(bot.status().connected,true);assert.equal(bot.status().pairLink,null);
+assert.equal(await bot.send({title:'FlipDesk',message:'PS5 3/5',click:'https://www.facebook.com/marketplace/item/123/'}),'42');
+assert.equal(sent[0].chat_id,'10');assert.equal(sent[0].disable_notification,false);
+assert.equal(sent[0].reply_markup.inline_keyboard[0][0].text,'Open listing');
+db.close();console.log('PASS: Telegram token redaction, private-chat pairing, incorrect pairing rejection, and non-silent alerts.');

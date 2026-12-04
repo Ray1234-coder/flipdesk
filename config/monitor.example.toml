@@ -1,0 +1,36 @@
+# Copy to monitor.toml (Setup does this). Choose your own search location.
+# Reviews use your own signed-in Codex CLI allowance, not the repository author's.
+[ai.codex]
+use_images = true
+timeout = 180
+reasoning_effort = "low"
+# Optional: set model to a model supported by your Codex account.
+# model = "your-model-name"
+
+[marketplace.facebook]
+manual_login = true
+search_city = "annarbor"
+city_name = "Ann Arbor, MI"
+radius = 30
+currency = "USD"
+search_interval = "5m"
+max_search_interval = "5m"
+max_price = 399
+sort_by = "new"
+max_results = 5
+
+[user.local]
+
+[item.xbox_series_x]
+search_phrases = ["xbox series x", "x box series x"]
+description = "Working Xbox Series X console, total price below $400. Exclude Xbox One, Series S, games, controllers, services and broken consoles. Identify exact model, accessories, condition, realistic local resale estimate, risks, questions and confidence. Never invent completed-sale data. Never message sellers or buy anything."
+max_price = 399
+ai = "codex"
+rating = 1
+
+[item.ps5]
+search_phrases = ["ps5", "playstation 5"]
+description = "Working PS5 or PS5 Slim console, total price below $400. Identify disc versus digital, storage and exact revision where supported. Exclude accessories, games, services and broken consoles. Estimate local resale conservatively and flag uncertainty. Never invent completed-sale data. Never message sellers or buy anything."
+max_price = 399
+ai = "codex"
+rating = 1
