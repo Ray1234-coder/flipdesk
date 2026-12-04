@@ -24,6 +24,17 @@ try{
  const after=await(await fetch(base+'/api/state')).json();assert.equal(after.listings.length,1);assert.equal(Object.hasOwn(after.listings[0].analysis,'score'),false);
  assert.equal((await post('/api/outreach',{enabled:true})).status,404);
  assert.equal((await post('/api/phone/test',{})).status,400,'Unconnected Telegram must not send');
+ const profile={modelKey:'ps5-slim-disc-1000',condition:'used-good',controllers:1};
+ assert.equal((await post('/api/listing',{id:'fixture',title:'PS5 Slim',price:250,model:'PS5 Slim Disc 1TB',condition:'used-good',resaleProfile:profile})).status,200);
+ for(let n=0;n<3;n++){
+  const evidence={...profile,sourceUrl:'https://www.ebay.com/itm/'+(140000000000+n),soldDate:new Date().toISOString().slice(0,10),price:400+n*10,shipping:20,priceStatus:'confirmed',shippingStatus:'charged'};
+  assert.equal((await post('/api/sold-comps',evidence)).status,200);
+ }
+ const valued=await(await fetch(base+'/api/state')).json();
+ assert.equal(valued.soldComps.length,3);assert.ok(valued.compModels.length>=7);
+ assert.equal(valued.listings[0].analysis.market.deliveredMedian,430);
+ assert.equal(valued.listings[0].analysis.resale,387);
+ assert.equal((await post('/api/sold-comps',{sourceUrl:'https://example.com/itm/123456789'})).status,400);
  console.log('PASS: clean installation startup, empty database, authentication, single-listing capture, removed seller endpoint, and Telegram connection gate.');
 }finally{
  child.kill();await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);});
